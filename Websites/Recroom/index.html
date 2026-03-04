@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rec Room Hub</title>
+
+<style>
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #0a0a0a, #151515);
+    color: white;
+}
+
+/* NAVBAR */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: #111;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 15px 0;
+    z-index: 1000;
+}
+.navbar a {
+    color: #ff6600;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s ease;
+}
+.navbar a:hover { color: #ff3300; }
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 140px 20px 60px 20px;
+    background: url('Rec-Room-Roomie_AI.webp') center/cover no-repeat;
+    position: relative;
+}
+header h1 {
+    font-size: 70px;
+    color: #ff6600;
+    text-shadow: 0 0 25px #ff6600, 0 0 50px #ff6600;
+    animation: glow 2s ease-in-out infinite alternate;
+    margin: 0;
+}
+header img {
+    width: 120px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    border: 2px solid #ff6600;
+}
+@keyframes glow {
+    from { text-shadow: 0 0 25px #ff6600, 0 0 50px #ff6600; }
+    to { text-shadow: 0 0 35px #ff3300, 0 0 70px #ff3300; }
+}
+header p { font-size: 22px; margin-top: 20px; color: #ccc; }
+
+/* BUTTON */
+.play-btn {
+    display: inline-block;
+    margin-top: 40px;
+    padding: 18px 40px;
+    background: #ff6600;
+    color: white;
+    font-weight: bold;
+    font-size: 20px;
+    text-decoration: none;
+    border-radius: 12px;
+    transition: 0.3s ease;
+}
+.play-btn:hover { background: #ff3300; transform: scale(1.08); }
+
+/* SECTION */
+.section {
+    max-width: 1000px;
+    margin: 120px auto;
+    text-align: center;
+    padding: 0 30px;
+}
+.section h2 {
+    font-size: 42px;
+    margin-bottom: 30px;
+    color: #ff6600;
+}
+.section p {
+    font-size: 20px;
+    line-height: 1.8;
+    color: #bbb;
+}
+
+/* CARD GRID */
+.grid {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-top: 60px;
+}
+.card {
+    background: #1f1f1f;
+    padding: 0 0 30px 0;
+    width: 280px;
+    border-radius: 20px;
+    transition: 0.3s ease, opacity 1s ease, transform 1s ease;
+    box-shadow: 0 0 20px rgba(255, 102, 0, 0.2);
+    opacity: 0;
+    transform: translateY(40px);
+    overflow: hidden;
+    text-align: center;
+}
+.card.show { opacity: 1; transform: translateY(0); }
+.card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    transition: transform 0.5s ease;
+}
+.card:hover img { transform: scale(1.1); }
+.card:hover { transform: translateY(-10px); box-shadow: 0 0 35px rgba(255, 102, 0, 0.7); }
+.card h3 { margin: 15px 0; color: #ff6600; }
+.card p { font-size: 17px; color: #ccc; padding: 0 15px; }
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 60px 20px;
+    margin-top: 120px;
+    background: #111;
+    color: #777;
+}
+
+/* CIRCULAR PFP FOR CREDIT */
+.credit-pfp {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    box-shadow: 0 0 25px #00ffff; /* cyan glow */
+}
+.credit-text {
+    color: #00ffff; /* light blue text */
+    font-size: 18px;
+    text-align: center;
+    margin-top: 10px;
+    text-shadow: none; /* no glow */
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .grid { gap: 20px; }
+    .card { width: 90%; }
+    header h1 { font-size: 50px; }
+    header p { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="#about">About</a>
+    <a href="#experiences">Experiences</a>
+    <a href="#community">Community</a>
+    <a href="#featured">Featured</a>
+    <a href="https://dans-website-hub.netlify.app" target="_blank">My Websites</a>
+</nav>
+
+<!-- HEADER -->
+<header>
+    <img src="recroom-logo-2.jpg" alt="Rec Room Logo">
+    <h1>Rec Room</h1>
+    <p>A Fan Experience</p>
+    <a href="https://recroom.com" target="_blank" class="play-btn">Play Rec Room</a>
+</header>
+
+<!-- ABOUT SECTION -->
+<div class="section" id="about">
+    <h2>What Is Rec Room?</h2>
+    <p>
+        Rec Room is a massive social VR and cross-platform experience
+        where players create, compete, and hang out together.
+        From PvP battles to creative inventions, the possibilities are endless.
+    </p>
+    <img src="logo.jpg" alt="About Logo" style="width:200px; margin-top:20px; border-radius:15px; border:2px solid #ff6600;">
+</div>
+
+<!-- CORE EXPERIENCES -->
+<div class="section" id="experiences">
+    <h2>Core Experiences</h2>
+    <div class="grid">
+        <div class="card">
+            <img src="adventuring.jpg" alt="Quests">
+            <h3>Quests</h3>
+            <p>Team up in co-op adventures and fight enemies in epic dungeon-style missions.</p>
+        </div>
+        <div class="card">
+            <img src="paintball.jpg" alt="PvP Modes">
+            <h3>PvP Modes</h3>
+            <p>Compete in Paintball, Laser Tag, and other competitive game modes.</p>
+        </div>
+        <div class="card">
+            <img src="Room-creation.webp" alt="Room Creation">
+            <h3>Room Creation</h3>
+            <p>Build your own custom worlds using the powerful in-game creation tools.</p>
+        </div>
+    </div>
+</div>
+
+<!-- COMMUNITY SECTION -->
+<div class="section" id="community">
+    <h2>Community Highlights</h2>
+    <div class="grid">
+        <div class="card">
+            <img src="group.webp" alt="Best User-Created Room">
+            <h3>Best User-Created Room</h3>
+            <p>Check out "Galaxy Arena," a fan favorite PvP arena with epic battles.</p>
+        </div>
+        <div class="card">
+            <img src="recroom-on-android.jpg" alt="Top Fan Creations">
+            <h3>Top Fan Creations</h3>
+            <p>Players around the world share amazing inventions in the Rec Room universe.</p>
+        </div>
+        <div class="card">
+            <img src="camping.jpg" alt="Join the Community">
+            <h3>Join the Community</h3>
+            <p>Connect with other players on Discord, YouTube, and social media channels.</p>
+        </div>
+    </div>
+</div>
+
+<!-- FEATURED SECTION -->
+<div class="section" id="featured">
+    <h2>Fan Highlights</h2>
+    <div class="grid">
+        <div class="card">
+            <img src="rec-rally.jpg" alt="Rec Rally">
+            <h3>Rec Rally</h3>
+            <p>Experience fan events and special races in Rec Room worlds.</p>
+        </div>
+        <div class="card">
+            <img src="roomie.png" alt="Roomie Creative">
+            <h3>Creative Roomie</h3>
+            <p>Fans build amazing worlds and adventures using Roomie.</p>
+        </div>
+        <div class="card">
+            <img src="recroom-logo-2.jpg" alt="Fan Logos">
+            <h3>Fan Logos</h3>
+            <p>Explore unique fan-made logos and designs for Rec Room communities.</p>
+        </div>
+    </div>
+</div>
+
+<!-- CREDITS SECTION -->
+<div class="section" id="credits">
+    <h2>Credit / Creator</h2>
+    <a href="https://steamcommunity.com/profiles/76561199054055788/" target="_blank">
+        <img src="PFP.png" alt="My Steam Profile" class="credit-pfp">
+    </a>
+    <p class="credit-text">Made by Waterbender</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    Unofficial Fan Website • Made With HTML
+</footer>
+
+<script>
+// SCROLL ANIMATION FOR CARDS
+const cards = document.querySelectorAll('.card');
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if(entry.isIntersecting){
+            entry.target.classList.add('show');
+        }
+    });
+}, { threshold: 0.2 });
+cards.forEach(card => observer.observe(card));
+
+// SMOOTH SCROLL WITH NAVBAR OFFSET
+const navbarHeight = document.querySelector('.navbar').offsetHeight;
+document.querySelectorAll('.navbar a').forEach(link => {
+    // Only apply smooth scroll for internal links
+    if(link.getAttribute('href').startsWith("#")){
+        link.addEventListener('click', function(e){
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            const targetElement = document.getElementById(targetId);
+            const targetPosition = targetElement.offsetTop - navbarHeight - 10;
+            window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+        });
+    }
+});
+</script>
+
+</body>
+</html>

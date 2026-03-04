@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUST // TERMINAL COLLAPSE ENGINE</title>
+
+<style>
+
+/* ===================================================== */
+/* ===================== RESET ========================== */
+/* ===================================================== */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+html,body{
+height:100%;
+overflow:hidden;
+background:black;
+}
+
+/* ===================================================== */
+/* ================= BACKGROUND CORE =================== */
+/* ===================================================== */
+
+body{
+background:
+radial-gradient(circle at 20% 30%, rgba(120,0,0,0.4), transparent 50%),
+radial-gradient(circle at 80% 70%, rgba(0,80,0,0.4), transparent 50%),
+url("background4.jpg") center/cover no-repeat fixed;
+font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+color:white;
+position:relative;
+perspective:2000px;
+animation:atmoPulse 14s infinite alternate ease-in-out;
+}
+
+@keyframes atmoPulse{
+0%{filter:brightness(0.7) contrast(1.2);}
+50%{filter:brightness(1.1) contrast(1.4);}
+100%{filter:brightness(0.8) contrast(1.3);}
+}
+
+/* ===================================================== */
+/* ================= GLOBAL OVERLAYS =================== */
+/* ===================================================== */
+
+#vignette{
+position:absolute;
+inset:0;
+box-shadow:inset 0 0 300px black;
+pointer-events:none;
+z-index:20;
+}
+
+#scanlines{
+position:absolute;
+inset:0;
+background:repeating-linear-gradient(
+to bottom,
+rgba(255,255,255,0.04) 0px,
+rgba(255,255,255,0.04) 1px,
+transparent 2px,
+transparent 4px
+);
+mix-blend-mode:overlay;
+pointer-events:none;
+z-index:19;
+}
+
+#noise{
+position:absolute;
+inset:0;
+background:url("https://grainy-gradients.vercel.app/noise.svg");
+opacity:0.15;
+pointer-events:none;
+z-index:18;
+}
+
+#rgbSplit{
+position:absolute;
+inset:0;
+pointer-events:none;
+z-index:17;
+}
+
+#rgbSplit::before,
+#rgbSplit::after{
+content:"";
+position:absolute;
+inset:0;
+background:inherit;
+}
+
+#rgbSplit::before{
+transform:translateX(-3px);
+filter:hue-rotate(15deg);
+opacity:0.7;
+}
+
+#rgbSplit::after{
+transform:translateX(3px);
+filter:hue-rotate(-15deg);
+opacity:0.7;
+}
+
+/* ===================================================== */
+/* ================= TITLE SYSTEM ====================== */
+/* ===================================================== */
+
+#title{
+position:absolute;
+top:60px;
+left:80px;
+font-size:160px;
+letter-spacing:30px;
+color:#b30000;
+text-shadow:
+8px 8px 0 #000,
+16px 16px 0 #200000,
+0 0 120px rgba(255,0,0,1);
+animation:titleFlicker 3s infinite;
+z-index:10;
+}
+
+@keyframes titleFlicker{
+0%,18%,22%,25%,53%,57%,100%{opacity:1;}
+20%,24%,55%{opacity:0.5;}
+}
+
+/* ===================================================== */
+/* ================= WARNING BANNER ==================== */
+/* ===================================================== */
+
+#warning{
+position:absolute;
+top:240px;
+left:95px;
+font-size:22px;
+letter-spacing:6px;
+color:#ff2e2e;
+animation:warningPulse 1.4s infinite;
+z-index:10;
+}
+
+@keyframes warningPulse{
+0%{opacity:0.3;}
+50%{opacity:1;}
+100%{opacity:0.3;}
+}
+
+/* ===================================================== */
+/* ================= MENU SYSTEM ======================= */
+/* ===================================================== */
+
+#menu{
+position:absolute;
+right:160px;
+top:50%;
+transform:translateY(-50%);
+z-index:10;
+}
+
+#menu button{
+display:block;
+width:320px;
+margin:28px 0;
+padding:22px;
+background:rgba(0,0,0,0.95);
+border:2px solid #400;
+color:white;
+font-size:24px;
+letter-spacing:6px;
+cursor:pointer;
+transition:0.2s;
+}
+
+#menu button:hover{
+border-color:red;
+transform:translateX(-20px) skewX(-8deg);
+box-shadow:0 0 60px red;
+}
+
+/* ===================================================== */
+/* ================= FRAME SYSTEM ====================== */
+/* ===================================================== */
+
+#center{
+position:absolute;
+top:60%;
+left:38%;
+transform:translate(-50%,-50%);
+z-index:8;
+}
+
+#frame{
+padding:50px;
+background:rgba(0,0,0,0.95);
+border:6px solid #2a0000;
+box-shadow:
+0 0 250px black,
+inset 0 0 120px black;
+transition:0.3s;
+}
+
+#frame:hover{
+transform:scale(1.1) rotate(-3deg);
+border-color:#aa0000;
+box-shadow:0 0 300px red;
+}
+
+#frame img{
+width:750px;
+max-width:90vw;
+display:block;
+filter:contrast(1.5) saturate(0.6) brightness(0.85);
+}
+
+/* ===================================================== */
+/* ================= TERMINAL FEED ===================== */
+/* ===================================================== */
+
+#terminal{
+position:absolute;
+bottom:20px;
+left:20px;
+font-family:monospace;
+font-size:14px;
+opacity:0.85;
+max-height:220px;
+overflow:hidden;
+z-index:9;
+color:#00ff88;
+}
+
+/* ===================================================== */
+/* ================= PARTICLE BASE ===================== */
+/* ===================================================== */
+
+.particle{
+position:absolute;
+pointer-events:none;
+z-index:5;
+}
+
+.rain{
+width:2px;
+height:20px;
+background:rgba(255,255,255,0.4);
+animation:rainFall linear infinite;
+}
+
+@keyframes rainFall{
+from{transform:translateY(-10vh);}
+to{transform:translateY(110vh);}
+}
+
+.dust{
+width:3px;
+height:3px;
+background:white;
+opacity:0.2;
+border-radius:50%;
+animation:dustFloat linear infinite;
+}
+
+@keyframes dustFloat{
+from{transform:translateY(100vh);}
+to{transform:translateY(-10vh);}
+}
+
+.ember{
+width:4px;
+height:4px;
+background:orange;
+border-radius:50%;
+box-shadow:0 0 12px red;
+animation:emberRise linear infinite;
+}
+
+@keyframes emberRise{
+from{transform:translateY(100vh);}
+to{transform:translateY(-10vh);}
+}
+
+/* ===================================================== */
+/* ================= GLITCH LAYER ====================== */
+/* ===================================================== */
+
+#glitchLayer{
+position:absolute;
+inset:0;
+pointer-events:none;
+z-index:30;
+mix-blend-mode:screen;
+opacity:0;
+}
+
+/* ===================================================== */
+/* ================= CLEAN SITE ======================== */
+/* ===================================================== */
+
+#cleanSite{
+display:none;
+opacity:0;
+position:fixed;
+inset:0;
+background:#f4f4f4;
+color:#111;
+font-family:Arial,sans-serif;
+transition:2s;
+z-index:9999;
+}
+
+/* ===================================================== */
+/* ================= EXTRA INSTABILITY ================= */
+/* ===================================================== */
+
+@keyframes shake{
+0%{transform:translate(0,0);}
+25%{transform:translate(5px,-5px);}
+50%{transform:translate(-5px,5px);}
+75%{transform:translate(5px,5px);}
+100%{transform:translate(0,0);}
+}
+
+.shake{
+animation:shake 0.2s infinite;
+}
+
+</style>
+</head>
+<body>
+
+<div id="vignette"></div>
+<div id="scanlines"></div>
+<div id="noise"></div>
+<div id="rgbSplit"></div>
+<div id="glitchLayer"></div>
+
+<h1 id="title">RUST</h1>
+<div id="warning">☢ TERMINAL BREACH — RADIATION SPIKE DETECTED</div>
+
+<div id="menu">
+<button onclick="triggerChaos()">ENTER SERVER</button>
+<button onclick="triggerChaos()">LOAD SURVIVOR</button>
+<button onclick="triggerChaos()">SETTINGS</button>
+<button id="exitBtn">EXIT</button>
+</div>
+
+<div id="center">
+<div id="frame">
+<img src="artic-hazmat.jpg">
+</div>
+</div>
+
+<div id="terminal"></div>
+
+<div id="cleanSite">
+<div style="padding:60px; max-width:900px; margin:auto; text-align:center;">
+<h1 style="font-size:60px; margin-bottom:20px;">System Stabilized</h1>
+<p style="font-size:20px; margin-bottom:30px;">
+The simulation has ended.<br>
+Environmental hazards removed.<br>
+Interface restored to civilian mode.
+</p>
+<button style="padding:15px 40px; font-size:18px; border:none; background:#222; color:white; cursor:pointer; border-radius:8px;"
+onclick="location.reload()">Restart Experience</button>
+</div>
+</div>
+<script>
+
+/* === PARTICLE GENERATION (PHASE 1) === */
+
+for(let i=0;i<220;i++){
+  let r=document.createElement("div");
+  r.className="particle rain";
+  r.style.left=Math.random()*100+"vw";
+  r.style.animationDuration=(0.4+Math.random()*0.8)+"s";
+  document.body.appendChild(r);
+}
+
+for(let i=0;i<140;i++){
+  let d=document.createElement("div");
+  d.className="particle dust";
+  d.style.left=Math.random()*100+"vw";
+  d.style.animationDuration=(6+Math.random()*10)+"s";
+  document.body.appendChild(d);
+}
+
+for(let i=0;i<80;i++){
+  let e=document.createElement("div");
+  e.className="particle ember";
+  e.style.left=Math.random()*100+"vw";
+  e.style.animationDuration=(4+Math.random()*6)+"s";
+  document.body.appendChild(e);
+}
+
+/* === TERMINAL FEED CORE === */
+
+let term=document.getElementById("terminal");
+
+setInterval(()=>{
+  let line="SYS_"+Math.random().toString(36).substring(2,8).toUpperCase()
+  +" | RAD:"+Math.floor(Math.random()*900)
+  +" | TEMP:"+(-30+Math.random()*60).toFixed(1)
+  +" | O2:"+Math.floor(Math.random()*100)+"%<br>";
+  term.innerHTML=line+term.innerHTML;
+  if(term.innerHTML.length>6000) term.innerHTML=term.innerHTML.slice(0,6000);
+},350);
+
+/* === CHAOS BUTTON BASE === */
+
+function triggerChaos(){
+  document.body.classList.add("shake");
+  setTimeout(()=>{
+    document.body.classList.remove("shake");
+  },300);
+}
+
+/* ================= EXIT MELTDOWN CORE ================= */
+
+let exiting = false;
+let corruptionLevel = 0;
+let glitchInterval;
+let globalInstability;
+
+/* ================= INITIATE EXIT ================= */
+
+function initiateExit(){
+
+  if(exiting) return;
+  exiting = true;
+
+  /* Begin global instability */
+  startInstability();
+
+  /* Escalate corruption */
+  glitchInterval = setInterval(()=>{
+    corruptionLevel += 2;
+    applyCorruption();
+
+    if(corruptionLevel >= 100){
+      clearInterval(glitchInterval);
+      finalCollapse();
+    }
+
+  },60);
+}
+
+/* ================= INSTABILITY ENGINE ================= */
+
+function startInstability(){
+
+  globalInstability = setInterval(()=>{
+
+    /* random body shake */
+    document.body.style.transform =
+      "translate("+(Math.random()*20-10)+"px,"+
+      (Math.random()*20-10)+"px)";
+
+    /* random hue shift */
+    document.body.style.filter =
+      "hue-rotate("+(Math.random()*40-20)+"deg) contrast(1.4) brightness(0.9)";
+
+  },80);
+}
+
+/* ================= APPLY CORRUPTION ================= */
+
+function applyCorruption(){
+
+  let frame = document.getElementById("frame");
+  let title = document.getElementById("title");
+  let warning = document.getElementById("warning");
+  let glitchLayer = document.getElementById("glitchLayer");
+
+  /* Frame distortion */
+  frame.style.transform = `
+    translate(${Math.random()*corruptionLevel - corruptionLevel/2}px,
+              ${Math.random()*corruptionLevel - corruptionLevel/2}px)
+    rotate(${Math.random()*corruptionLevel/5 - corruptionLevel/10}deg)
+    scale(${1 + corruptionLevel/150})
+  `;
+
+  frame.style.filter = `
+    contrast(${1 + corruptionLevel/30})
+    hue-rotate(${corruptionLevel*4}deg)
+    blur(${corruptionLevel/40}px)
+  `;
+
+  /* Title decay */
+  title.style.opacity = Math.max(0,1 - corruptionLevel/70);
+  title.style.letterSpacing = (30 + corruptionLevel) + "px";
+  title.style.textShadow =
+    "0 0 "+(100 + corruptionLevel*2)+"px red";
+
+  /* Warning fade */
+  warning.style.opacity = Math.max(0,1 - corruptionLevel/60);
+
+  /* Glitch flashes */
+  glitchLayer.style.opacity = Math.random()*0.8;
+
+  /* Random glitch bars */
+  createGlitchBar();
+
+  /* Random blackout flashes */
+  if(Math.random() > 0.8){
+    document.body.style.backgroundColor = "black";
+    setTimeout(()=>{
+      document.body.style.backgroundColor = "";
+    },40);
+  }
+
+}
+
+/* ================= GLITCH BAR CREATION ================= */
+
+function createGlitchBar(){
+
+  let bar = document.createElement("div");
+  bar.style.position = "absolute";
+  bar.style.left = 0;
+  bar.style.width = "100%";
+  bar.style.height = (Math.random()*40+10)+"px";
+  bar.style.top = (Math.random()*100)+"%";
+  bar.style.background = "rgba(255,255,255,0.1)";
+  bar.style.zIndex = 40;
+  bar.style.pointerEvents = "none";
+
+  document.body.appendChild(bar);
+
+  setTimeout(()=>{
+    bar.remove();
+  },120);
+
+}
+
+/* ===================================================== */
+/* ================= FINAL COLLAPSE ==================== */
+/* ===================================================== */
+
+function finalCollapse(){
+
+  clearInterval(globalInstability);
+
+  /* Extreme white flash */
+  document.body.style.transition = "0.8s";
+  document.body.style.filter = "brightness(6) contrast(0) saturate(0)";
+  document.body.style.background = "white";
+  document.body.style.transform = "none";
+
+  /* Remove particles */
+  document.querySelectorAll(".particle").forEach(p=>p.remove());
+
+  /* Terminal panic spam */
+  let term = document.getElementById("terminal");
+  let panic = setInterval(()=>{
+    term.innerHTML = "!!! SYSTEM FAILURE !!!<br>" + term.innerHTML;
+  },40);
+
+  /* Redirect after collapse */
+  setTimeout(()=>{
+    clearInterval(panic);
+    window.location.href = "normal-site.html";
+  },1200);
+}
+
+/* ===================================================== */
+/* ================= WIPE INTERFACE ==================== */
+/* ===================================================== */
+
+function wipeInterface(){
+
+  /* Remove particles */
+  document.querySelectorAll(".particle").forEach(p=>p.remove());
+
+  /* Hide menu + frame */
+  document.getElementById("menu").style.display="none";
+  document.getElementById("center").style.display="none";
+  document.getElementById("terminal").style.display="none";
+  document.getElementById("warning").style.display="none";
+  document.getElementById("title").style.display="none";
+
+  /* Restore body */
+  document.body.classList.remove("shake");
+  document.body.style.filter="";
+  document.body.style.backgroundColor="black";
+
+  /* Show clean site */
+  let clean=document.getElementById("cleanSite");
+  clean.style.display="block";
+
+  setTimeout(()=>{
+    clean.style.opacity="1";
+  },100);
+}
+
+/* ===================================================== */
+/* ================= EXIT BUTTON LINK ================== */
+/* ===================================================== */
+
+/* ===================================================== */
+/* ================= CINEMATIC EXIT SYSTEM ============== */
+/* ===================================================== */
+
+window.addEventListener("DOMContentLoaded", () => {
+
+  let exitClicks = parseInt(localStorage.getItem("exitClicks")) || 0;
+
+  const exitBtn = document.getElementById("exitBtn");
+  const warning = document.getElementById("warning");
+  const title = document.getElementById("title");
+  const term = document.getElementById("terminal");
+
+  if(!exitBtn) return;
+
+  let locked = false;
+
+  /* ================= BACKGROUND HUM ================= */
+
+  let humCtx, humOsc, humGain;
+
+  function startHum(){
+    humCtx = new (window.AudioContext || window.webkitAudioContext)();
+    humOsc = humCtx.createOscillator();
+    humGain = humCtx.createGain();
+
+    humOsc.type = "sawtooth";
+    humOsc.frequency.value = 40;
+    humGain.gain.value = 0.02;
+
+    humOsc.connect(humGain);
+    humGain.connect(humCtx.destination);
+    humOsc.start();
+  }
+
+  function increaseHum(level){
+    if(humGain){
+      humGain.gain.value = 0.02 + level * 0.01;
+    }
+  }
+
+  function glitchCursor(){
+    document.body.style.cursor = "none";
+    setTimeout(()=>document.body.style.cursor = "default", 80);
+  }
+
+  function systemBeep(){
+    try{
+      let ctx = new (window.AudioContext || window.webkitAudioContext)();
+      let osc = ctx.createOscillator();
+      osc.type = "square";
+      osc.frequency.value = 200 + Math.random()*400;
+      osc.connect(ctx.destination);
+      osc.start();
+      setTimeout(()=>{
+        osc.stop();
+        ctx.close();
+      },60);
+    }catch(e){}
+  }
+
+  exitBtn.addEventListener("click", () => {
+
+    if(locked) return;
+    locked = true;
+    setTimeout(()=>locked=false, 300);
+
+    exitClicks++;
+    localStorage.setItem("exitClicks", exitClicks);
+
+    if(exitClicks === 1) startHum();
+    increaseHum(exitClicks);
+
+    glitchCursor();
+    systemBeep();
+
+    /* Button decay */
+    exitBtn.style.transform = `rotate(${Math.random()*6-3}deg)`;
+    exitBtn.style.letterSpacing = (2 + exitClicks) + "px";
+    exitBtn.style.borderColor = `rgb(${50+exitClicks*20},0,0)`;
+    exitBtn.style.boxShadow = `0 0 ${exitClicks*8}px red`;
+
+    /* 1–3 */
+    if(exitClicks <= 3){
+
+      document.body.classList.add("shake");
+      setTimeout(()=>document.body.classList.remove("shake"),120);
+
+    }
+
+    /* 4–6 */
+    else if(exitClicks <= 6){
+
+      document.body.classList.add("shake");
+      document.body.style.backgroundColor = "#200000";
+      term.innerHTML = "EXIT DENIED<br>" + term.innerHTML;
+
+      setTimeout(()=>{
+        document.body.style.backgroundColor="";
+        document.body.classList.remove("shake");
+      },180);
+
+    }
+
+    /* 7–9 */
+    else if(exitClicks <= 9){
+
+      warning.innerText = "☢ CORE FAILURE — OVERRIDE BLOCKED";
+      warning.style.color = "red";
+
+      title.style.letterSpacing = (30 + exitClicks*6) + "px";
+
+      document.body.style.filter =
+        "hue-rotate("+(Math.random()*120-60)+"deg) contrast(1.8)";
+
+      let tempSpike = 200 + exitClicks * 150;
+      term.innerHTML = "CRITICAL ERROR | TEMP:" + tempSpike + "°C<br>" + term.innerHTML;
+
+      exitBtn.innerHTML = "E̴X̷I̶T̸";
+
+      if(Math.random() > 0.6){
+        document.body.style.filter += " invert(1)";
+        setTimeout(()=>document.body.style.filter="",120);
+      }
+
+      if(exitClicks === 9){
+        setTimeout(()=>{
+          alert("Are you sure you want to exit?");
+          alert("Too late.");
+        },300);
+      }
+
+    }
+
+    /* 10 */
+    else{
+
+      localStorage.removeItem("exitClicks");
+      initiateExit();
+    }
+
+  });
+
+});
+
+</script>
+
+<!-- ================= PHONE PASSWORD SYSTEM ================= -->
+<div id="phonePass" style="
+  position:fixed; bottom:20px; right:20px;
+  background:rgba(0,0,0,0.9); padding:20px; border-radius:15px;
+  color:white; font-family:monospace; z-index:9999; width:220px;
+  text-align:center;
+">
+  <div id="passDisplay" style="font-size:24px; margin-bottom:10px;">●●●●●</div>
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+    <button onclick="addDigit('1')">1</button>
+    <button onclick="addDigit('2')">2</button>
+    <button onclick="addDigit('3')">3</button>
+    <button onclick="addDigit('4')">4</button>
+    <button onclick="addDigit('5')">5</button>
+    <button onclick="addDigit('6')">6</button>
+    <button onclick="addDigit('7')">7</button>
+    <button onclick="addDigit('8')">8</button>
+    <button onclick="addDigit('9')">9</button>
+    <button onclick="clearPass()">C</button>
+    <button onclick="addDigit('0')">0</button>
+    <button onclick="submitPass()">→</button>
+  </div>
+</div>
+
+<script>
+let pass = "";
+const passDisplay = document.getElementById("passDisplay");
+
+function addDigit(digit){
+  if(pass.length < 5){
+    pass += digit;
+    passDisplay.textContent = "●".repeat(pass.length) + "○".repeat(5-pass.length);
+  }
+}
+
+function clearPass(){
+  pass = "";
+  passDisplay.textContent = "●●●●●";
+}
+
+function submitPass(){
+  if(pass.length !== 5) return;
+
+  switch(pass){
+    case "13652":
+      window.location.href = "https://rust-glitch-project.netlify.app/secret-ending";
+      break;
+    case "12345":
+      window.location.href = "https://www.youtube.com/watch?v=Aq5WXmQQooo&list=RDAq5WXmQQooo&start_radio=1";
+      break;
+    case "24680":
+      alert("Code 24680 activated! Something else happens...");
+      break;
+    case "55555":
+      alert("Admin override triggered!");
+      break;
+	  case "99999":
+      alert("skipped meltdown sequence");
+	  window.location.href = "https://rust-glitch-project.netlify.app/normal-site.html";
+      break;
+    default:
+      alert("Wrong password!");
+  }
+
+  pass = "";
+  passDisplay.textContent = "●●●●●";
+}
+</script>
+</body>
+</html>

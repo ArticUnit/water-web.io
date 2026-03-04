@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Hub</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f0f0f, #1c1c1c);
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    margin: 40px 0;
+    font-size: 40px;
+    text-shadow: 0 0 10px #fff;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2-column layout for the 4 cards */
+    gap: 40px;
+    padding: 40px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.card {
+    background: #222;
+    padding: 30px;
+    border-radius: 20px;
+    transition: 0.3s;
+    box-shadow: 0 0 20px rgba(255,255,255,0.05);
+}
+
+.card img {
+    width: 200px;
+    max-width: 100%;
+    margin-bottom: 20px;
+    border-radius: 15px;
+}
+
+.card h2 {
+    margin: 10px 0 20px 0;
+    text-shadow: 0 0 8px #fff;
+}
+
+/* Color glows for each site */
+.card.recroom h2 {
+    color: orange;
+    text-shadow: 0 0 15px orange;
+}
+
+.card.rust h2 {
+    color: red;
+    text-shadow: 0 0 15px red;
+}
+
+.card.satisfactory h2 {
+    color: #00bfff; /* bright blue */
+    text-shadow: 0 0 15px #00bfff;
+}
+
+.card.credit h2 {
+    color: #00bfff;
+    text-shadow: 0 0 15px #00bfff;
+}
+
+.links a {
+    display: block;
+    margin: 10px 0;
+    padding: 10px;
+    text-decoration: none;
+    color: white;
+    background: #333;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.links a:hover {
+    background: #555;
+    box-shadow: 0 0 10px #fff;
+}
+
+/* Credit card specifics */
+.card.credit a {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card.credit img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    box-shadow: 0 0 15px #00008B; /* dark blue glow */
+    margin-bottom: 15px;
+    transition: 0.3s;
+}
+
+.card.credit img:hover {
+    box-shadow: 0 0 25px #0000ff;
+}
+</style>
+</head>
+
+<body>
+
+<h1>My Website Hub</h1>
+
+<div class="container">
+
+    <!-- Recroom -->
+    <div class="card recroom">
+        <img src="recroom-logo.jpg" alt="Recroom Logo">
+        <h2>Recroom</h2>
+        <div class="links">
+            <a href="Recroom/index.html">Open Recroom Site</a>
+        </div>
+    </div>
+
+    <!-- Rust Section -->
+    <div class="card rust">
+        <img src="rust.png" alt="Rust Logo">
+        <h2>Rust</h2>
+        <div class="links">
+            <a href="Rust/index.html">Rust Website</a>
+            <a href="Rust Naval/index.html">Rust Naval Website</a>
+        </div>
+    </div>
+
+    <!-- Satisfactory -->
+    <div class="card satisfactory">
+        <img src="satisfactory.webp" alt="Satisfactory Logo">
+        <h2>Satisfactory</h2>
+        <div class="links">
+            <a href="Satisfactory/index.html">Open Satisfactory Site</a>
+        </div>
+    </div>
+
+    <!-- Credit Card (Bottom-Right) -->
+    <div class="card credit">
+        <a href="https://steamcommunity.com/profiles/76561199054055788/" target="_blank">
+            <img src="PFP.png" alt="PFP">
+            <h2>Made by waterbender</h2>
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUST // TERMINAL COLLAPSE ENGINE</title>
+<style>
+/* ===================================================== */
+/* ===================== RESET ======================== */
+/* ===================================================== */
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; color:white; perspective:2000px; background:black; }
+
+/* ===================================================== */
+/* ================= WHITE FLASH ======================= */
+#flashOverlay {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  position:fixed;
+  inset:0;
+  background:white;
+  cursor:pointer;
+  z-index:99999;
+  opacity:1;
+  transition: opacity 0.5s;
+}
+#flashOverlay h1 { font-size:60px; color:#111; margin-bottom:20px; }
+#flashOverlay p { font-size:24px; color:#111; text-align:center; }
+
+/* ===================================================== */
+/* ================= BLACK SCREEN ===================== */
+#blackScreen {
+  position:fixed;
+  inset:0;
+  background:black;
+  z-index:9998;
+  opacity:0;
+  transition: opacity 1s;
+}
+
+/* ===================================================== */
+/* ================== WELCOME SCREEN =================== */
+#welcomeScreen {
+  position:fixed;
+  inset:0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(120,0,0,0.4), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(0,80,0,0.4), transparent 50%),
+    url("background4.jpg") center/cover no-repeat fixed;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  opacity:0;
+  transition:opacity 1s;
+  z-index:1;
+}
+
+/* ===================================================== */
+/* ================= FRAME IMAGE ====================== */
+#frame {
+  width:450px;
+  max-width:90vw;
+  padding:20px;
+  background:rgba(0,0,0,0.9);
+  border:4px solid #2a0000;
+  box-shadow:0 0 150px black, inset 0 0 60px black;
+  margin-bottom:40px;
+  transition:0.3s;
+}
+#frame img {
+  width:100%;
+  display:block;
+  filter:contrast(1.5) saturate(0.6) brightness(0.85);
+}
+
+/* Frame hover effect */
+#frame:hover {
+  transform:scale(1.05) rotate(-2deg);
+  border-color:#aa0000;
+  box-shadow:0 0 200px red;
+}
+
+/* ===================================================== */
+/* ================== MENU BUTTONS ==================== */
+#menu {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  opacity:0;
+  transition: opacity 1s;
+  z-index:2;
+}
+#menu button {
+  display:block;
+  width:280px;
+  margin:12px 0;
+  padding:18px;
+  background:rgba(0,0,0,0.95);
+  border:2px solid #400;
+  color:white;
+  font-size:22px;
+  letter-spacing:4px;
+  cursor:pointer;
+  transition:0.2s;
+}
+#menu button:hover {
+  border-color:red;
+  transform:translateX(-8px) skewX(-4deg);
+  box-shadow:0 0 30px red;
+}
+
+/* ===================================================== */
+/* ================= TERMINAL FEED ===================== */
+#terminal {
+  position:absolute;
+  bottom:20px;
+  left:20px;
+  font-family:monospace;
+  font-size:14px;
+  opacity:0.85;
+  max-height:220px;
+  overflow:hidden;
+  z-index:2;
+  color:#00ff88;
+}
+
+/* ===================================================== */
+/* ================= PARTICLES ======================== */
+.particle { position:absolute; pointer-events:none; z-index:1; }
+.rain { width:2px; height:20px; background:rgba(255,255,255,0.4); animation:rainFall linear infinite; }
+@keyframes rainFall { from{transform:translateY(-10vh);} to{transform:translateY(110vh);} }
+.dust { width:3px; height:3px; background:white; opacity:0.2; border-radius:50%; animation:dustFloat linear infinite; }
+@keyframes dustFloat { from{transform:translateY(100vh);} to{transform:translateY(-10vh);} }
+.ember { width:4px; height:4px; background:orange; border-radius:50%; box-shadow:0 0 12px red; animation:emberRise linear infinite; }
+@keyframes emberRise { from{transform:translateY(100vh);} to{transform:translateY(-10vh);} }
+
+/* ===================================================== */
+/* ================= GLITCH LAYER ===================== */
+#glitchLayer {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:10;
+  mix-blend-mode:screen;
+  opacity:0;
+}
+#glitchLayer::before, #glitchLayer::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:inherit;
+}
+#glitchLayer::before { transform:translateX(-3px); filter:hue-rotate(15deg); opacity:0.7; }
+#glitchLayer::after { transform:translateX(3px); filter:hue-rotate(-15deg); opacity:0.7; }
+
+</style>
+</head>
+<body>
+
+<!-- WHITE FLASH -->
+<div id="flashOverlay">
+  <h1>System Stabilized</h1>
+  <p>The simulation has ended.<br>Click anywhere to continue.</p>
+</div>
+
+<!-- BLACK SCREEN -->
+<div id="blackScreen"></div>
+
+<!-- WELCOME SCREEN -->
+<div id="welcomeScreen">
+  <div id="frame">
+    <img src="artic-hazmat.jpg" alt="Hazmat">
+  </div>
+  <div id="menu">
+    <button>ENTER SERVER</button>
+    <button>LOAD SURVIVOR</button>
+    <button>SETTINGS</button>
+    <button>EXIT</button>
+  </div>
+  <div id="terminal"></div>
+  <div id="glitchLayer"></div>
+</div>
+
+<script>
+/* ================= WHITE FLASH CLICK ================= */
+const overlay = document.getElementById('flashOverlay');
+const black = document.getElementById('blackScreen');
+const welcome = document.getElementById('welcomeScreen');
+const menu = document.getElementById('menu');
+
+overlay.addEventListener('click', ()=>{
+  overlay.style.opacity = 0;
+  setTimeout(()=>{
+    overlay.style.display = 'none';
+
+    // Show black screen first
+    black.style.opacity = 1;
+
+    // After 3 seconds fade black out and show welcome
+    setTimeout(()=>{
+      black.style.opacity = 0;
+      welcome.style.opacity = 1;
+
+      // Menu fades in 2 seconds later
+      setTimeout(()=>{
+        menu.style.opacity = 1;
+      },2000);
+
+    },3000);
+
+  },500);
+});
+
+/* ================= PARTICLE GENERATION ================= */
+for(let i=0;i<200;i++){
+  let r=document.createElement("div");
+  r.className="particle rain";
+  r.style.left=Math.random()*100+"vw";
+  r.style.animationDuration=(0.5+Math.random()*1)+"s";
+  document.body.appendChild(r);
+}
+for(let i=0;i<120;i++){
+  let d=document.createElement("div");
+  d.className="particle dust";
+  d.style.left=Math.random()*100+"vw";
+  d.style.animationDuration=(6+Math.random()*10)+"s";
+  document.body.appendChild(d);
+}
+for(let i=0;i<80;i++){
+  let e=document.createElement("div");
+  e.className="particle ember";
+  e.style.left=Math.random()*100+"vw";
+  e.style.animationDuration=(4+Math.random()*6)+"s";
+  document.body.appendChild(e);
+}
+
+/* ================= TERMINAL FEED ================= */
+let term = document.getElementById("terminal");
+
+setInterval(() => {
+
+  let rad = Math.floor(Math.random() * 11);        // 0–10
+  let temp = (5 + Math.random() * 10).toFixed(1);  // 5.0–15.0
+  let o2 = Math.floor(Math.random() * 100);
+
+  let line =
+    "SYS_" + Math.random().toString(36).substring(2,8).toUpperCase() +
+    " | RAD:" + rad +
+    " | TEMP:" + temp + "°C" +
+    " | O2:" + o2 + "%<br>";
+
+  term.innerHTML = line + term.innerHTML;
+
+  if (term.innerHTML.length > 6000) {
+    term.innerHTML = term.innerHTML.slice(0, 6000);
+  }
+
+}, 350);
+</script>
+</body>
+</html>
